@@ -1,5 +1,7 @@
 # Deploying Analyse-IQ on AWS (EC2 + S3)
 
+> No AWS account? See [RENDER_VERCEL.md](RENDER_VERCEL.md) for a free, no-credit-card alternative.
+
 Architecture:
 
 - **Backend** (`Backend_Part`, Flask) runs on an **EC2** instance under gunicorn, behind nginx on port 80.

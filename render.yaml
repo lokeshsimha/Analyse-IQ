@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: analyse-iq-api
+    runtime: python
+    plan: free
+    rootDir: Backend_Part
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app --workers 1 --threads 4 --timeout 300 --bind 0.0.0.0:$PORT
+    healthCheckPath: /CSV
+    envVars:
+      # The dependency set (pandas 1.5.3 / numpy 1.26.4) was verified on 3.10.
+      - key: PYTHON_VERSION
+        value: 3.10.12
+      # Set in the Render dashboard once the frontend URL is known.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: None
+      # Secrets - fill in the Render dashboard, never commit them.
+      - key: MONGO_URI
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
