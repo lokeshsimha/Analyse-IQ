@@ -1,0 +1,20 @@
+[Unit]
+Description=Analyse-IQ Flask API (gunicorn)
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/Analyse-IQ/Backend_Part
+EnvironmentFile=/home/ubuntu/Analyse-IQ/Backend_Part/.env
+ExecStart=/home/ubuntu/Analyse-IQ/Backend_Part/venv/bin/gunicorn \
+    --workers 2 \
+    --threads 4 \
+    --timeout 300 \
+    --bind 127.0.0.1:5000 \
+    main:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

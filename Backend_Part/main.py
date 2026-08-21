@@ -1,14 +1,25 @@
+import os
+
 from flask import Flask, send_from_directory
 from database.mongo import init_db  # Import the function to initialize the database
 from Application.routes import setup_routes  # Import the route setup function
 from flask_cors import CORS
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__ , static_folder = "../frontendPart/CSV-Analyser/dist" , static_url_path="/")
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
 
 
 
-CORS(app, supports_credentials=True, origins=["http://localhost:5173"])
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
+CORS(app, supports_credentials=True, origins=ALLOWED_ORIGINS)
 
 
 # Initialize MongoDB
@@ -22,4 +33,4 @@ setup_routes(app)
 def home_page():
     return send_from_directory(app.static_folder , "index.html") 
 if __name__ == "__main__":
-    app.run(host="localhost", port=5000, debug=False)
+    app.run(host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "5000")), debug=False)

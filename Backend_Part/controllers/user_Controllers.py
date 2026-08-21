@@ -1,9 +1,14 @@
+import os
+
 from flask import jsonify , make_response
 from utils.jwt_utils import generate_jwt_token, hash_password, verify_password
 import cloudinary.uploader
 from flask import  jsonify
 from database.mongo import mongo
 import pandas as pd
+
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "Lax")
 
 def getDB():
     return mongo.db
@@ -52,15 +57,27 @@ def login_user(request):
     
     response = make_response(jsonify({
         "success":True,"message": "Login successful","user" : user_data}))
-    response.set_cookie("jwt", token, httponly=True, samesite="Lax")    # fro loaclly http req
-    # response.set_cookie("jwt", token,httponly=False, secure=True, samesite="None")   # fro https reqs only
+    response.set_cookie(
+        "jwt",
+        token,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite=COOKIE_SAMESITE,
+    )
 
 
     return response, 200
     
 def logout_user():
     response = make_response(jsonify({"success":True,"message": "Logged out successfully"}))
-    response.set_cookie("jwt", "", expires=0)  
+    response.set_cookie(
+        "jwt",
+        "",
+        expires=0,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite=COOKIE_SAMESITE,
+    )  
     return response, 200
 
 def update_user(request, user):
